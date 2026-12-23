@@ -1032,6 +1032,50 @@ build-backend = "setuptools.build_meta"
     assert existing_section in pyproject_file.read_text(encoding="utf-8")
 
 
+def test_init_existing_project_table_fails(
+    tester: CommandTester, source_dir: Path, init_basic_inputs: str
+) -> None:
+    pyproject_file = source_dir / "pyproject.toml"
+    existing_section = """
+[project]
+name = "foo"
+dynamic = ["version"]
+dependencies = ["requests"]
+"""
+    pyproject_file.write_text(existing_section, encoding="utf-8")
+    tester.execute(inputs=init_basic_inputs)
+    assert (
+        tester.io.fetch_error().strip()
+        == "A pyproject.toml file with a project table already exists."
+    )
+    assert pyproject_file.read_text(encoding="utf-8") == existing_section
+
+
+def test_init_existing_dependency_groups_fails(
+    tester: CommandTester,
+    source_dir: Path,
+    repo: DummyRepository,
+) -> None:
+    pyproject_file = source_dir / "pyproject.toml"
+    existing_section = """
+[dependency-groups]
+dev = ["foo"]
+"""
+    pyproject_file.write_text(existing_section, encoding="utf-8")
+    repo.add_package(get_package("foo", "1.0"))
+
+    tester.execute(
+        "--name foo --python '>=3.11' --dev-dependency foo",
+        interactive=False,
+    )
+
+    assert (
+        tester.io.fetch_error().strip()
+        == "A pyproject.toml file with a dependency-groups table already exists."
+    )
+    assert pyproject_file.read_text(encoding="utf-8") == existing_section
+
+
 @pytest.mark.parametrize(
     "name",
     [

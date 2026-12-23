@@ -108,6 +108,13 @@ The <c1>init</c1> command creates a basic <comment>pyproject.toml</> file in the
                 )
                 return 1
 
+            if pyproject.data.get("project"):
+                self.line_error(
+                    "<error>A pyproject.toml file with a project table already"
+                    " exists.</error>"
+                )
+                return 1
+
             if pyproject.data.get("build-system"):
                 self.line_error(
                     "<error>A pyproject.toml file with a defined build-system already"
@@ -231,6 +238,13 @@ The <c1>init</c1> command creates a basic <comment>pyproject.toml</> file in the
             )
 
             self.line("")
+
+        if dev_requirements and pyproject.data.get("dependency-groups"):
+            self.line_error(
+                "<error>A pyproject.toml file with a dependency-groups table"
+                " already exists.</error>"
+            )
+            return 1
 
         layout_ = layout(layout_name)(
             name,
